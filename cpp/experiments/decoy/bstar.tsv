@@ -1,0 +1,7 @@
+config	|R|	hor_R	b*_per_seed	b_max	points_per_instance
+DECOY-k2-blob	8	[4]	[11, 10, 11, 10, 10]	15	4.90e+05
+DECOY-k2-hub	8	[3, 4]	[7, 9, 7, 9, 7]	13	2.03e+05
+DECOY-k4-blob	10	[4]	[18, 16, 18, 17, 18]	22	6.45e+07
+DECOY-k4-hub	10	[3, 4]	[9, 9, 9, 9, 9]	13	1.14e+06
+DECOY-k6-blob	12	[4]	[23, 22, 23, 25, 24]	29	7.90e+09
+DECOY-k6-hub	12	[3, 4]	[11, 11, 11, 11, 11]	15	1.74e+07

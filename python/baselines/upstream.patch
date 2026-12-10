@@ -1,0 +1,191 @@
+diff --git a/KDD_algo.py b/KDD_algo.py
+index e39ad06..2c97fe5 100644
+--- a/KDD_algo.py
++++ b/KDD_algo.py
+@@ -145,7 +145,7 @@ def LazyGreedy_exact(G, R, B, k):
+     return G2
+ 
+ 
+-def Greedy_plus(G, R, B, kvector):
++def Greedy_plus(G, R, B, kvector, added=None):
+     # Input: netxorkx g, Red and Blue nodes that form partition of V, k edges to add.
+     # Output: new networkx graph with k new edges.
+     # Greedy+ algorithm from the paper.
+@@ -175,6 +175,8 @@ def Greedy_plus(G, R, B, kvector):
+             listofGraphs.append(G2.copy())
+         gains = [(compute_approximate_gains(G2, X, B, r_bngbs, r, epsi, lam, d_R), r) for r in r_bngbs]
+         r = min(gains)[1]
++        if added is not None:  # records the inserted links, in order
++            added.append([r, r_bngbs[r][0]])
+         G2.add_edge(r, r_bngbs[r][0])
+         del r_bngbs[r][0]
+         if len(r_bngbs[r]) == 0:  # vertex r is shortcutted to all available blue nodes.
+diff --git a/controversy_for_edges.py b/controversy_for_edges.py
+index 216f3f5..90116c7 100644
+--- a/controversy_for_edges.py
++++ b/controversy_for_edges.py
+@@ -127,7 +127,7 @@ def _get_chunks(num_nodes, list_nodes):
+     """
+     """
+ 
+-    n_proc = mp.cpu_count()
++    n_proc = 1
+     max_nodes = num_nodes
+     nodes = list_nodes[:max_nodes]
+     if len(nodes) <= 40:
+diff --git a/load_data.py b/load_data.py
+index bcd9d0e..11a3da8 100644
+--- a/load_data.py
++++ b/load_data.py
+@@ -9,10 +9,10 @@ import networkx as nx
+ 
+ class LoadData(object):
+ 
+-    def __init__(self, topic, uniform=True,
+-                 edges_file='clickstream_weighted_edges.tsv'):
++    def __init__(self, topic, uniform=True, directed=False,
++                 edges_file='clickstream_weighted_edges.tsv', retainOrig=False, data_dir='data'):
+ 
+-        self.folder = 'data/{}/'.format(topic)
++        self.folder = '{}/{}/'.format(data_dir, topic)
+         self.uniform = uniform
+         self.blue_nodes = pd.read_csv(self.folder + topic + '_blue_pre_labeled_nodes.tsv',
+                                       sep='\t',
+@@ -29,7 +29,7 @@ class LoadData(object):
+         self.color_edges = self._colored_edges()
+ 
+         # Graph without sinks
+-        self.G = self._build_graph()
++        self.G = self._build_graph(directed, retainOrig)
+         self.red_nodes = [i for i in self.G.nodes() if self.id_color[i] == 'red']
+         self.blue_nodes = [i for i in self.G.nodes() if self.id_color[i] == 'blue']
+ 
+@@ -66,16 +66,23 @@ class LoadData(object):
+ 
+         return dictionary_weights
+ 
+-    def _build_graph(self):
++    def _build_graph(self, directed=False, retainOrig=False):
+         """
+         """
+ 
+         # G = nx.DiGraph() # could implement as undirected from begining?
+         G = nx.Graph()
++        if directed:
++            G = nx.DiGraph()
+         G.add_weighted_edges_from(self.edges)
+ 
+-        Gcc = sorted(nx.connected_components(G), key=len, reverse=True)
+-        G1 = G.subgraph(Gcc[0])
++        if directed:
++            Gcc = sorted(nx.strongly_connected_components(G), key=len, reverse=True)
++        else:
++            Gcc = sorted(nx.connected_components(G), key=len, reverse=True)
++        G1 = G.copy()
++        if not retainOrig:
++            G1 = G.subgraph(Gcc[0]).copy()
+         #
+ 
+         # print(nx.info(G))
+diff --git a/random_walks_all.pyx b/random_walks_all.pyx
+index 973e987..626bd85 100644
+--- a/random_walks_all.pyx
++++ b/random_walks_all.pyx
+@@ -1,6 +1,13 @@
+-from libc.stdlib cimport rand, RAND_MAX
++from libc.stdlib cimport rand, srand, RAND_MAX
+ 
+ import cython
++
++
++def seed_c_rng(unsigned int seed):
++    """Seed the C rand() used by every walk below (bubble radius, centralities, ROV).
++    Call it in the parent before the multiprocessing pools are created: forked workers
++    inherit this state. Without it, rand() starts from the libc default seed in every run."""
++    srand(seed)
+ cimport numpy as np
+ import numpy as np
+ from time import time
+diff --git a/utils.py b/utils.py
+index e29dfac..9481b4a 100644
+--- a/utils.py
++++ b/utils.py
+@@ -184,8 +184,8 @@ def HittingTime(A_republink, add_edges, Red_int, Blue_int, color_nodes):
+         edges_subset = add_edges[: num]
+         x_axis.append(num)
+ 
+-        matrixA = A_republink.A
+-        G = nx.from_numpy_matrix(matrixA, create_using=nx.Graph)
++        matrixA = A_republink.toarray()
++        G = nx.from_numpy_array(matrixA, create_using=nx.Graph)
+         G.add_edges_from(edges_subset)
+ 
+         HT = compute_exact_HT_rtoB(G, Red_int, Blue_int)
+@@ -198,7 +198,7 @@ def HittingTime(A_republink, add_edges, Red_int, Blue_int, color_nodes):
+     return x_axis, avgHT, maxHT
+ 
+ 
+-def HittingTime_sample(A_republink, add_edges, Red_int, Blue_int, color_nodes, algorithm, K):
++def HittingTime_sample(A_republink, add_edges, Red_int, Blue_int, color_nodes, algorithm, K, G_s, pi_R):
+     '''
+     G:  the directed graph read from click stram
+     add_edges: list of tuples, each tuple is (int id, int id)
+@@ -215,42 +215,50 @@ def HittingTime_sample(A_republink, add_edges, Red_int, Blue_int, color_nodes, a
+ 
+     step = int(np.floor(K / 10))
+     NumEdges = np.arange(0, K + step, step)
+-    x_axis, avgHT, maxHT = [], [], []
++    G_R_nodes = list(G_s.nodes)
++    x_axis, avgHT, maxHT, steadyHT = [], [], [], []
+ 
+     if algorithm in ['baseline', 'RC', 'WRC']:
+         to_add = []
+         for i, num in enumerate(NumEdges):
+             print('sampling for the ', i, '-th edges in K')
+-            to_add = to_add + random.sample(add_edges, num - len(to_add))
++            sample_size = min(num - len(to_add), len(add_edges))
++            to_add = to_add + random.sample(add_edges, sample_size)
+             add_edges = list(set(add_edges).difference(set(to_add)))
+ 
+             x_axis.append(num)
+ 
+-            matrixA = A_republink.A
+-            G = nx.from_numpy_matrix(matrixA, create_using=nx.Graph)
++            matrixA = A_republink.toarray()
++            G = nx.from_numpy_array(matrixA, create_using=nx.Graph())
+             G.add_edges_from(to_add)
+ 
+             HT = compute_exact_HT_rtoB(G, Red_int, Blue_int)
++            HT_R = np.array(HT)[G_R_nodes].tolist()
++            stHT = sum([w*ht for (w, ht) in zip(pi_R, HT_R)])
+             avght = sum(HT) / (1. * len(Red_int))
+             maxht = max(HT)
+ 
+             avgHT.append(avght)
+             maxHT.append(maxht)
++            steadyHT.append(stHT)
+ 
+     else:
+         for i, num in enumerate(NumEdges):
+             edges_subset = add_edges[: num]
+             x_axis.append(num)
+ 
+-            matrixA = A_republink.A
+-            G = nx.from_numpy_matrix(matrixA, create_using=nx.Graph)
++            matrixA = A_republink.toarray()
++            G = nx.from_numpy_array(matrixA, create_using=nx.Graph())
+             G.add_edges_from(edges_subset)
+ 
+             HT = compute_exact_HT_rtoB(G, Red_int, Blue_int)
++            HT_R = np.array(HT)[G_R_nodes].tolist()
++            stHT = sum([w*ht for (w, ht) in zip(pi_R, HT_R)])
+             avght = sum(HT) / (1. * len(Red_int))
+             maxht = max(HT)
+ 
+             avgHT.append(avght)
+             maxHT.append(maxht)
++            steadyHT.append(stHT)
+ 
+-    return x_axis, avgHT, maxHT
+\ No newline at end of file
++    return x_axis, avgHT, maxHT, steadyHT

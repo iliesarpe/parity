@@ -1,0 +1,20 @@
+# The self-test of cpp/parity, the unit tests of PARITY against exhaustive enumeration, and the
+# comparison of the C++ and the Python implementation on a Decoy instance, on the host.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-22.04   # the last runner image with Python 3.8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"
+      - name: Install dependencies
+        run: pip install networkx==2.1 numpy==1.24.4 scipy==1.10.1 pandas==2.0.3 matplotlib==3.7.3 seaborn==0.13.2
+      - name: Smoke run (build, self-test, unit tests, C++ against Python)
+        run: PARITY_NO_CONTAINER=1 PYTHON=python ./reproduce.sh smoke

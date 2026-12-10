@@ -1,0 +1,20 @@
+# Python environment of the experiments (also installed into the Apptainer image).
+#   conda env create -f container/environment.yml && conda activate parity
+# Python and NetworkX are the versions of the paper; the other packages are pinned to the last
+# releases that support Python 3.8.
+name: parity
+channels:
+  - conda-forge
+dependencies:
+  - python=3.8.0
+  - networkx=2.1
+  - numpy=1.24.4
+  - scipy=1.10.1
+  - pandas=2.0.3
+  - cython=3.0.11
+  - matplotlib=3.7.3
+  - seaborn=0.13.2
+  - pymetis=2023.1.1
+  - pip
+  - pip:
+    - gdown   # download of the benchmark datasets (python/download_data.py)

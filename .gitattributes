@@ -1,0 +1,2 @@
+# the patch applies to files with CRLF line endings: keep it byte for byte
+*.patch -text

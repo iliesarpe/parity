@@ -1,0 +1,24 @@
+# Outputs of the experiments: raw results, figures, tables and logs (see REPRODUCE.md)
+results/
+logs/
+
+# Datasets, downloaded by python/download_data.py
+data/
+
+# Code of Adriaens et al., fetched and patched by scripts/fetch_baselines.sh and never
+# redistributed (see python/baselines/PROVENANCE.md)
+python/baselines/upstream/
+
+# Build products
+cpp/parity
+cpp/parity-debug
+*.sif
+
+# Python, editors and OS
+__pycache__/
+*.py[cod]
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
