@@ -9,6 +9,7 @@
 
 [![tests](https://github.com/iliesarpe/parity/actions/workflows/tests.yml/badge.svg)](https://github.com/iliesarpe/parity/actions/workflows/tests.yml)
 [![KDD 2027](https://img.shields.io/badge/KDD-2027-4b44ce.svg)](#citation)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.26490-b31b1b.svg)](https://arxiv.org/abs/2612.26490)
 [![Python 3.8](https://img.shields.io/badge/python-3.8-3776AB.svg?logo=python&logoColor=white)](container/environment.yml)
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C.svg?logo=cplusplus)](cpp/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -21,7 +22,7 @@ Code of the paper **"Optimizing Expected Random-Walk Escape via Link Insertions"
 Given a graph $G$ whose nodes are partitioned into two groups $R$ and $B$, a random walk and a
 budget $b$, the *expected one-step escape problem* (OSEP) asks for at most $b$ links in
 $R \times B$ that maximize the expected one-step escape probability from $R$ to $B$. 
-Where each node is weighted by an importance distribution $\boldsymbol{\alpha}$ over $R$ (e.g., PageRank). 
+Where each node is weighted by an importance distribution $\mathbf{q}$ over $R$ (e.g., PageRank). 
 In our work, we design **PARITY**: an optimal greedy algorithm for the new formulation. 
 PARITY works on directed and undirected graphs and for a broad class of random-walk models.
 The repository implements PARITY in Python (`python/parity.py`) and C++ (`cpp/`). 
@@ -54,7 +55,7 @@ print(links)"
 
 The command processes the two clubs of Zachary's Karate Club as $R$ and $B$ and prints the 5 link insertions
 (red node, blue node) that maximize the expected one-step escape probability under the simple random walk,
-with $\boldsymbol{\alpha}$ uniform over $R$:
+with $\mathbf{q}$ uniform over $R$:
 
 ```
 [(11, 9), (12, 9), (16, 9), (17, 9), (21, 9)]

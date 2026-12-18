@@ -6,7 +6,7 @@
 // One-step (direct escape regime):
 //   stay_i(x), s_max(x) = max_i stay_i, s_min(x) = min_i stay_i,
 //   kappa(x) = (1 - s_min)/(1 - s_max) = max_i beta_i / min_i beta_i,
-//   Phi_alpha(x) = sum_i alpha_i beta_i        (the objective PARITY maximises)
+//   Phi_q(x) = sum_i q_i beta_i        (the objective PARITY maximises)
 //
 // ell-step (general escape regime):
 //   beta_i^(ell)(x) = 1 - (P_R(x)^ell 1)_i,

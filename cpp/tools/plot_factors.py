@@ -1,6 +1,6 @@
 """Certified approximation factors at the solutions of PARITY, for increasing budget, on every
-dataset of Table 2: varrho_alpha(x*) of the one-step analysis (cor:oneSided) and
-varrho^(ell)_alpha(x*), ell = hor_R, of the ell-step analysis (cor:oneSidedEll).
+dataset of Table 2: varrho_q(x*) of the one-step analysis (cor:oneSided) and
+varrho^(ell)_q(x*), ell = hor_R, of the ell-step analysis (cor:oneSidedEll).
 Reads the results of cpp/experiments/factors (benchmark datasets) and
 cpp/experiments/large_hitting_time (large graphs).
 Writes [out.pdf] (one panel per dataset) and legend-factors.pdf next to it.
@@ -21,8 +21,8 @@ DATASETS = [("results/raw/factors/guns.json", r"\texttt{Guns}"),
             ("results/raw/large_hitting_time/sbr-met_*.json", r"\texttt{S-br-\textsc{met}}"),
             ("results/raw/large_hitting_time/twitter_*.json", r"\texttt{Twitter-\textsc{rnd}}"),
             ("results/raw/large_hitting_time/gplus_*.json", r"\texttt{Gplus-\textsc{rnd}}")]
-LABELS = {"gamma_1": r"$\varrho_{\bm\alpha}(\bm x^*)$, Cor.~5.4",
-          "gamma_ell": r"$\varrho^{(\ell)}_{\bm\alpha}(\bm x^*)$, Cor.~5.7"}
+LABELS = {"gamma_1": r"$\varrho_{\mathbf{q}}(\bm x^*)$, Cor.~5.4",
+          "gamma_ell": r"$\varrho^{(\ell)}_{\mathbf{q}}(\bm x^*)$, Cor.~5.7"}
 
 
 def load(pattern):

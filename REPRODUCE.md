@@ -51,7 +51,7 @@ Numbers refer to the extended version of the paper, including the appendix. Outp
 | Figure or table | Experiment | Output |
 |---|---|---|
 | Fig. 1 and 6: s_max and s_min of the inserted links | `benchmark` | `figures/onestep/<Dataset>-onestep.pdf`, `legend.pdf` |
-| Fig. 2 and 7: escape probability Φ_α | `benchmark` | `figures/onestep/<Dataset>-onestep-escape.pdf` |
+| Fig. 2 and 7: escape probability Φ_q | `benchmark` | `figures/onestep/<Dataset>-onestep-escape.pdf` |
 | Fig. 3: f_avg and f_max | `benchmark`, `seeds` | `figures/objund/<Dataset>.pdf`, `legend.pdf` |
 | Fig. 4 and 9: runtime | `benchmark`, `directed` | `figures/runtime/<Dataset>.pdf` |
 | Fig. 5: Twitter and Gplus | `scalability` | `figures/large/Twitter-Gplus.pdf`, `legend-dir.pdf` |
@@ -72,12 +72,12 @@ of them, or `report` each experiment after those it reads.
 
 **Benchmark datasets and synthetic graphs.**
 
-- `benchmark` (Q1, Q2): PARITY with the uniform importance distribution α = u_R and the
+- `benchmark` (Q1, Q2): PARITY with the uniform importance distribution q = u_R and the
   baselines Greedy+, RePBubLik, ROV, PR, N-RCN and N-RWCN, on the six benchmark datasets as
   undirected graphs under the simple random walk, with budgets b = 600 (Guns), 300 (Math), 100
   (Tech) and 5000 (Abortion, PolBlog, Sociology). Every method is evaluated at
   b/10, 2b/10, ..., b by the exact hitting times (f_avg, f_max); PARITY, Greedy+, RePBubLik and
-  ROV also by their one-step quantities (s_max, s_min, Φ_α), recomputed from the logged
+  ROV also by their one-step quantities (s_max, s_min, Φ_q), recomputed from the logged
   sequences of links. The baselines run with the default parameters of their code (walks of
   length t = 15, threshold 2 on the bubble radius, the top 10% most central red nodes).
 - `seeds`: the same on Guns, Math and Tech with the seeds 0, ..., 9 of the random generators of
@@ -85,7 +85,7 @@ of them, or `report` each experiment after those it reads.
 - `directed` (PARITY^↑): PARITY on the six datasets as directed graphs, on their largest strongly
   connected component, under the personalized PageRank walk with damping factor γ = 0.85 and the
   personalization vector proportional to the degree of the nodes (`PERSON = 3` in
-  `python/run_experiments.py`), with α = u_R and the budgets above.
+  `python/run_experiments.py`), with q = u_R and the budgets above.
 - `factors`: the C++ PARITY on the six datasets with the budgets above, under the simple random
   walk, evaluated at b/10, ..., b with the exact f_avg and the certified approximation factors
   of the one-step and the ℓ-step analysis, ℓ = hor_R. Also gives ρ(0) for Table 2.
@@ -101,9 +101,9 @@ of them, or `report` each experiment after those it reads.
 the Apptainer image).
 
 - `scalability` (Q3): PARITY with b = 40,000 on S-br with the random and with the METIS
-  partition (simple random walk; α = u_R, and α equal to the stationary distribution, which the
+  partition (simple random walk; q = u_R, and q equal to the stationary distribution, which the
   figures do not show), and on Twitter and Gplus as directed graphs (personalized PageRank walk
-  as in `directed`, α = u_R). Every run is evaluated by its one-step quantities at
+  as in `directed`, q = u_R). Every run is evaluated by its one-step quantities at
   b/10, ..., b; no hitting time is computed. PARITY converts the adjacency matrix to a dense one,
   which takes 8 n² bytes (about 26 GB on S-br and 39 GB on Gplus).
 - `hitting-time` (Q5): the C++ PARITY on the same four instances with b = 40,000 and a Monte Carlo

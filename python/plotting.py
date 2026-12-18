@@ -165,7 +165,7 @@ def _large_panels(series, title):
         color = clrs[4 + idx]
         ax_r.plot(x_ax, algo_res["escape"], color=color, markerfacecolor="none", markeredgecolor=color,
                   linestyle="-", marker=MARKERS[6],
-                  label=r"$\Phi_{\mathbf{\alpha}}(\mathbf{x})$ (" + label + ")")
+                  label=r"$\Phi_{\mathbf{q}}(\mathbf{x})$ (" + label + ")")
     fig.suptitle(title, ha='center', fontsize=9, y=0.98)
     ax_l.set_ylabel('Metric values', fontsize=9)
     ax_r.set_ylabel('Escape objective', fontsize=9)

@@ -1,7 +1,7 @@
 """PARITY against exhaustive enumeration on small random graphs.
 
 For a budget b, PARITY must reach the minimum of
-    Psi_alpha(x) = sum_i alpha_i * deg_R(i) / (deg(i) + x_i)
+    Psi_q(x) = sum_i q_i * deg_R(i) / (deg(i) + x_i)
 over all allocations x with sum_i x_i <= b and x_i at most the number of blue nodes that i is
 not linked to. Run with: python -m unittest discover -s python -p 'test_*.py'
 """

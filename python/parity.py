@@ -2,8 +2,8 @@
 of a random walk from the group R to the group B through link insertions.
 
 For a budget b, PARITY returns the b links (i, j), i in R and j in B, that minimize the
-expected one-step stay probability  Psi_alpha(x) = sum_{i in R} alpha_i (P_R(x) 1)_i,  where
-x_i is the number of links inserted at the red node i and alpha is the importance
+expected one-step stay probability  Psi_q(x) = sum_{i in R} q_i (P_R(x) 1)_i,  where
+x_i is the number of links inserted at the red node i and q is the importance
 distribution over R. The objective is separable and every term is convex in x_i, so the greedy
 allocation by largest marginal decrease is optimal. A max-heap over the nodes of R keeps the
 cost of each insertion logarithmic.
@@ -55,7 +55,7 @@ def power_method(x0, P, iters):
 # ---------------------------------------------------------------------------------------------
 # Importance distributions over R
 # ---------------------------------------------------------------------------------------------
-# The importance distribution alpha weights the nodes of R in the objective. It is independent
+# The importance distribution q weights the nodes of R in the objective. It is independent
 # of the walk model P, which only enters through the stay probabilities.
 
 def uniform_imp_dist(graph):
@@ -117,7 +117,7 @@ def triangle_imp_dist(graph):
 
 def resolve_imp_dist(imp_dist, graph, directed=False, power=False, pr=False, damping=0.75,
                      personalization=None):
-    """The importance distribution {node: alpha_i} over the nodes of `graph`."""
+    """The importance distribution {node: q_i} over the nodes of `graph`."""
     if isinstance(imp_dist, dict):
         return imp_dist
     if imp_dist == 'uniform':

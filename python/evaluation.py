@@ -7,8 +7,8 @@
   `compute_exact_HT_rtoB` of the code of Adriaens et al. (the same function that evaluates
   their Greedy+), under the PageRank walk by a dense solve of (I - P_RR) h = 1.
 * `greedy_plus_scores`: runs Greedy+ (Adriaens et al.) and evaluates it in the same way.
-* `one_step_objective`: s_max(x), s_min(x), kappa(x), Psi_alpha(x) and the escape probability
-  Phi_alpha(x) = 1 - Psi_alpha(x) at 11 evenly spaced budgets. These depend only on the degrees
+* `one_step_objective`: s_max(x), s_min(x), kappa(x), Psi_q(x) and the escape probability
+  Phi_q(x) = 1 - Psi_q(x) at 11 evenly spaced budgets. These depend only on the degrees
   and on how many links each red node received, so no matrix inversion is needed; this is the
   evaluation used on the large graphs.
 * `escape_radius`, `perron_root_R`, `dataset_statistics`: the statistics of Table 2.
@@ -129,7 +129,7 @@ def greedy_plus_scores(A, colors, budget, G_core, pi_R, added):
 
 
 def one_step_objective(deg_G, deg_R, alpha, links, budget, damping=None, pers_R_mass=None):
-    """s_max(x), s_min(x), kappa(x), Psi_alpha(x) ("f_alpha") and Phi_alpha(x) ("escape") after
+    """s_max(x), s_min(x), kappa(x), Psi_q(x) ("f_alpha") and Phi_q(x) ("escape") after
     the first 0, b/10, ..., b links of `links`.
 
     Under the simple walk the stay probability of red node i is deg_R(i) / (deg_G(i) + x_i).

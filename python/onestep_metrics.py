@@ -3,7 +3,7 @@
 
 Under the simple random walk the stay probability of red node i after the insertions x is
 deg_R(i) / (deg_G(i) + x_i): it depends only on the number of links that i received. So s_max(x),
-s_min(x), kappa(x) and the escape probability Phi_alpha(x) = 1 - Psi_alpha(x) (alpha = u_R) of
+s_min(x), kappa(x) and the escape probability Phi_q(x) = 1 - Psi_q(x) (q = u_R) of
 every method that returns an ordered sequence (PARITY, Greedy+, RePBubLik, ROV) follow from
 the logged sequence alone. PR, N-RCN and N-RWCN return a pool of candidate links from which the
 evaluation draws at random, so they have no sequence to evaluate here.
@@ -18,7 +18,7 @@ from plot_style import clean_axes, order_present, plt, save_legend, style_for
 METRICS = [
     ("s_max", r"$s_{\max}(\mathbf{x})$"),
     ("s_min", r"$s_{\min}(\mathbf{x})$"),
-    ("escape", r"$\Phi_{\mathbf{\alpha}}(\mathbf{x})$"),
+    ("escape", r"$\Phi_{\mathbf{q}}(\mathbf{x})$"),
 ]
 NOT_SEQUENCES = {"Graph", "R", "B", "baseline", "RC", "WRC"}
 

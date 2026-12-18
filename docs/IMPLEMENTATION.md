@@ -3,8 +3,8 @@
 **[Back to the README](../README.md)** | **[Reproducing the paper](../REPRODUCE.md)** | **[Provenance of the baselines](../python/baselines/PROVENANCE.md)**
 
 The notation follows the paper: R and B are the two groups, b the budget, x the link-insertion
-vector (x_i links inserted at the red node i), α the importance distribution over R,
-Ψ_α(x) = Σ_i α_i (P_R(x) 1)_i the expected one-step stay probability and Φ_α(x) = 1 − Ψ_α(x)
+vector (x_i links inserted at the red node i), q the importance distribution over R,
+Ψ_q(x) = Σ_i q_i (P_R(x) 1)_i the expected one-step stay probability and Φ_q(x) = 1 − Ψ_q(x)
 the expected one-step escape probability. f_avg and f_max are the average and the maximum
 hitting time from R to B.
 
@@ -29,7 +29,7 @@ cpp/tools/                  export of the instances, the comparison with Python,
 `parity(A, colors, budget, directed, power, pagerank, person, damping, imp_dist)` takes the
 adjacency matrix of the graph (scipy sparse, nodes indexed 0, ..., n−1) and the color
 (`'red'`/`'blue'`) of every node, and returns the inserted links (i, j), i ∈ R, j ∈ B, in
-insertion order, and α as an array over the sorted red nodes.
+insertion order, and q as an array over the sorted red nodes.
 
 1. **Candidates.** A red node is a candidate while there is a blue node it is not linked to.
    Its candidate blue endpoints are those blue nodes in increasing order of index: the objective
@@ -39,15 +39,15 @@ insertion order, and α as an array over the sorted red nodes.
    the core is the largest (strongly) connected component, where the stationary distribution
    is defined; otherwise it is the whole red subgraph. Under the PageRank walk the core is the
    subgraph induced by all of R.
-3. **Greedy allocation.** With M_ii = α_i deg_R(i) and d_i the (out-)degree of i in the whole
-   graph, Ψ_α(x) = Σ_i M_ii / (d_i + x_i) under the simple walk. Each term is convex and
+3. **Greedy allocation.** With M_ii = q_i deg_R(i) and d_i the (out-)degree of i in the whole
+   graph, Ψ_q(x) = Σ_i M_ii / (d_i + x_i) under the simple walk. Each term is convex and
    decreasing in x_i, so inserting the next link at the node with the largest decrease
    M_ii/(d_i + x_i) − M_ii/(d_i + x_i + 1) is optimal. A max-heap (`heapq`) holds one entry per
    node; ties are broken by the node index. The cost is O(n_R log n_R + b log n_R) after the
    candidates are listed.
 4. **PageRank walk.** P_R^PR = γ P_R^SW + (1 − γ) 1 a_R^T, so every stay probability is
    γ deg_R(i)/(d_i + x_i) + (1 − γ) Σ_{j∈R} a_j: the same minimizer as the simple walk with the
-   same α. The personalization vector a is defined on the whole graph: `person=0` uniform,
+   same q. The personalization vector a is defined on the whole graph: `person=0` uniform,
    `1` proportional to the size of the strongly connected component of the node, `2` half and
    half, `3` proportional to the degree (the directed experiments of the paper use `3`).
 
@@ -64,8 +64,8 @@ None of the six benchmark datasets has such a node, no node of S-br has as many 
   that also evaluates every baseline), by a dense solve of (I − P_RR) h = 1 under the PageRank
   walk. f_avg and f_max are over all of R; `steadyVec` weights the red core by its stationary
   distribution.
-- `one_step_objective` computes s_max(x), s_min(x), κ(x) = (1 − s_min)/(1 − s_max), Ψ_α(x)
-  (`f_alpha`) and Φ_α(x) (`escape`) from the degrees and the counts x_i alone.
+- `one_step_objective` computes s_max(x), s_min(x), κ(x) = (1 − s_min)/(1 − s_max), Ψ_q(x)
+  (`f_alpha`) and Φ_q(x) (`escape`) from the degrees and the counts x_i alone.
 - `escape_radius` is hor_R = max_{i∈R} d(i, B), by one breadth-first search from B on the
   reversed graph; `perron_root_R` is λ(0), the Perron root of P_R(0).
 
@@ -80,7 +80,7 @@ None of the six benchmark datasets has such a node, no node of S-br has as many 
 | `large/<graph>-largeRes-{rand,met,dir-rand}_<stamp>.json` | PARITY on the large graphs: the one-step quantities and the runtime |
 | `factors/<dataset>.json`, `large_hitting_time/<instance>_<stamps>.json`, `decoy/` | outputs of `cpp/parity run` |
 
-The keys of the methods are `OPT` (PARITY), `OPT-stationary` (PARITY with α the stationary
+The keys of the methods are `OPT` (PARITY), `OPT-stationary` (PARITY with q the stationary
 distribution), `Greedy` (Greedy+), `Reppublik` (RePBubLik), `ROV`, `baseline` (PR), `RC`
 (N-RCN) and `WRC` (N-RWCN). The runtime of RePBubLik, N-RCN and N-RWCN includes the bubble
 radius and the centralities of the red nodes. The runtime of PARITY includes the listing of
@@ -94,8 +94,8 @@ the approximation factors and for the Monte Carlo estimates on the large graphs.
 | File | Content |
 |---|---|
 | `src/graph.hpp` | CSR graph, instance I/O, connected and strongly connected components, multi-source BFS for hor_R |
-| `src/parity.hpp` | the walk models, the red core (the three cases of `parity()` above), α, the greedy allocation with the tie-breaking of `heapq` |
-| `src/diagnostics.hpp` | s_max, s_min, κ, Φ_α; the ℓ-step escape β^(ℓ) and ρ; hor_R; λ(0); the approximation factors |
+| `src/parity.hpp` | the walk models, the red core (the three cases of `parity()` above), q, the greedy allocation with the tie-breaking of `heapq` |
+| `src/diagnostics.hpp` | s_max, s_min, κ, Φ_q; the ℓ-step escape β^(ℓ) and ρ; hor_R; λ(0); the approximation factors |
 | `src/hitting.hpp` | exact hitting times (conjugate gradient, BiCGSTAB, fixed point, dense solve), the walk sampler, the Monte Carlo estimate of f_avg, greedy on the hitting time and exhaustive enumeration as references |
 | `src/gen.hpp` | the instance families `gateway`, `chain`, `twoscale` and `decoy` |
 | `src/main.cpp` | `parity gen`, `parity run`, `parity selftest` |
