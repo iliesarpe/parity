@@ -35,7 +35,8 @@ The code provides the implementation of the experiments performed in our the pap
   title     = {Optimizing Expected Random-Walk Escape via Link Insertions},
   author    = {Gionis, Aristides and Mazzetto, Alessio and Sarpe, Ilie},
   booktitle = {Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD '27)},
-  year      = {2027}
+  year      = {2027},
+  doi       = {10.1145/3862868.3871297}
 }
 ```
 
